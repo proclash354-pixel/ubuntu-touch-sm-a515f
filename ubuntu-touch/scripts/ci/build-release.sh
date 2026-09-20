@@ -31,6 +31,8 @@ say "kernel, boot image and device tarball"
 
 say "rootfs image"
 $SUDO "$REPO/scripts/release/build-rootfs-image.sh" ${ROOTFS_ARGS[@]+"${ROOTFS_ARGS[@]}"}
+# The root pass writes into $OUT; make sure $OUT is still ours to write to.
+[ -z "$SUDO" ] || sudo chown "$(id -u):$(id -g)" "$OUT"
 
 say "assembling $RELEASE"
 mkdir -p "$RELEASE"

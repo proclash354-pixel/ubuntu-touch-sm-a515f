@@ -138,7 +138,9 @@ for t in "$ROOTFS_TAR" "$GSI_TAR" "$DEVICE_TARBALL" "$CACHE/version.tar.xz"; do
 done
 
 if [ -d "$STAGE/partitions" ]; then
-    cp -a "$STAGE/partitions/." "$OUT/"
+    # Not `cp -a partitions/. "$OUT/"`: that re-applies the tarball's root
+    # ownership to $OUT itself and locks the non-root caller out of it.
+    find "$STAGE/partitions" -mindepth 1 -maxdepth 1 -exec cp -a -t "$OUT/" {} +
     rm -rf "$STAGE/partitions"
 fi
 

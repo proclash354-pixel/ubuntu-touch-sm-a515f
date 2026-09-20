@@ -1,0 +1,4 @@
+#!/bin/sh
+# See ubuntu-touch/docs/system-tweaks.md in the source repository
+
+echo "GLIBC_TUNABLES=glibc.rtld.optional_static_tls=8192"

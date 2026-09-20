@@ -1,0 +1,16 @@
+# See ubuntu-touch/docs/system-tweaks.md in the source repository
+
+[Unit]
+Description=A51: keep the root filesystem mounted read-write
+DefaultDependencies=no
+After=systemd-remount-fs.service
+Before=sysinit.target
+ConditionPathExists=/.writable_image
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/mount -o remount,rw /
+
+[Install]
+WantedBy=sysinit.target

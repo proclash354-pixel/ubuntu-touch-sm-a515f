@@ -1,0 +1,5 @@
+# See ubuntu-touch/docs/system-tweaks.md in the source repository
+
+KERNEL=="binder",    MODE="0666"
+KERNEL=="hwbinder",  MODE="0666"
+KERNEL=="vndbinder", MODE="0666"

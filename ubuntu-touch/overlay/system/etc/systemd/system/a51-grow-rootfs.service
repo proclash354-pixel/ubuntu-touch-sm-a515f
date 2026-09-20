@@ -1,0 +1,17 @@
+# See ubuntu-touch/docs/system-tweaks.md in the source repository
+
+[Unit]
+Description=A51: grow the root filesystem to its full size
+DefaultDependencies=no
+After=local-fs.target
+Before=multi-user.target
+ConditionPathExists=/userdata/rootfs.img
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/a51-grow-rootfs.sh
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

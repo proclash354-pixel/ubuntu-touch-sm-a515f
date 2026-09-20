@@ -1,0 +1,58 @@
+# Samsung Galaxy A51 (SM-A515F) - Ubuntu Touch
+
+deviceinfo_name="Galaxy A51"
+deviceinfo_manufacturer="Samsung"
+deviceinfo_codename="a51"
+
+deviceinfo_arch="aarch64"
+deviceinfo_kernel_arch="aarch64"
+
+deviceinfo_halium_version="13"
+
+deviceinfo_ubuntu_touch_release="26.04-1.x"
+
+deviceinfo_kernel_source="https://github.com/LineageOS/android_kernel_samsung_universal9611"
+deviceinfo_kernel_source_branch="lineage-20"
+
+deviceinfo_kernel_defconfig="vendor/a51-aosp_defconfig 10-halium-ut.config 30-containers.config 40-usb-gadget.config 50-docker.config"
+
+deviceinfo_kernel_cmdline="androidboot.selinux=permissive androidboot.selinux=permissive loop.max_part=7"
+
+deviceinfo_kernel_clang_compile="true"
+
+deviceinfo_kernel_llvm_compile="false"
+
+deviceinfo_kernel_image_name="Image"
+
+deviceinfo_bootimg_header_version="2"
+deviceinfo_flash_pagesize="2048"
+deviceinfo_flash_offset_base="0x00000000"
+deviceinfo_flash_offset_kernel="0x10008000"
+deviceinfo_flash_offset_ramdisk="0x11000000"
+deviceinfo_flash_offset_second="0x00000000"
+deviceinfo_flash_offset_tags="0x10000100"
+deviceinfo_flash_offset_dtb="0x10000000"
+
+deviceinfo_bootimg_os_version="13"
+deviceinfo_bootimg_os_patch_level="2023-08"
+
+deviceinfo_bootimg_board="SRPSG30B008KU"
+
+deviceinfo_bootimg_tailtype="SEAndroid"
+
+deviceinfo_dtb="exynos/exynos9610.dtb"
+
+deviceinfo_skip_dtbo_partition="true"
+
+deviceinfo_ramdisk_compression="gzip"
+
+deviceinfo_system_partition_size="6144M"
+
+deviceinfo_rootfs_image_sector_size="4096"
+
+deviceinfo_has_recovery_partition="false"
+
+_deviceinfo_dir="$(dirname "${BASH_SOURCE[0]}")"
+if [ -f "$_deviceinfo_dir/deviceinfo.local" ]; then
+    . "$_deviceinfo_dir/deviceinfo.local"
+fi

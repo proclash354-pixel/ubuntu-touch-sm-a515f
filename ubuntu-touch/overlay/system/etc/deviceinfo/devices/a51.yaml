@@ -1,0 +1,18 @@
+# See ubuntu-touch/docs/system-tweaks.md in the source repository
+
+a51:
+  Names:
+    - Samsung Galaxy A51
+  PrettyName: SM-A515F
+  DeviceType: phone
+  DriverType: halium
+  GridUnit: 21
+  WebkitDpr: 2.625
+  SupportedOrientations:
+    - Portrait
+    - InvertedPortrait
+    - Landscape
+    - InvertedLandscape
+  PrimaryOrientation: Portrait
+  OfonoPlugin: binder
+  QtWebEngineNoGpuCompositing: "true"

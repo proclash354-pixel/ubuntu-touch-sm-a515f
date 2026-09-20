@@ -1,0 +1,6 @@
+# See ubuntu-touch/docs/experiments/004-android-container.md
+
+/dev/block/mapper/vendor    /vendor   ext4   ro,barrier=1         wait
+/dev/block/mapper/odm       /odm      ext4   ro,barrier=1         wait
+/dev/block/by-name/efs      /mnt/vendor/efs    ext4  noatime,nosuid,nodev  wait
+/dev/block/by-name/cpefs    /mnt/vendor/cpefs  ext4  noatime,nosuid,nodev  wait

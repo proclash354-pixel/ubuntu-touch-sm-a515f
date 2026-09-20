@@ -1,0 +1,9 @@
+out/
+*.img
+*.img.gz
+*.tar.xz
+*.tar.gz
+*.zip
+build/
+deviceinfo.local
+generated/

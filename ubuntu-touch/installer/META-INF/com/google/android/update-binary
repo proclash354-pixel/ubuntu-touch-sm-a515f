@@ -1,0 +1,86 @@
+#!/sbin/sh
+set -u
+
+OUTFD="$2"
+ZIP="$3"
+
+BOOT_PARTITION_BYTES=61865984
+EXPECTED_MODEL=SM-A515F
+
+ui_print() {
+    echo "ui_print $1" >> /proc/self/fd/"$OUTFD"
+    echo "ui_print" >> /proc/self/fd/"$OUTFD"
+}
+
+abort() {
+    ui_print " "
+    ui_print "ERROR: $1"
+    ui_print " "
+    exit 1
+}
+
+extract_to_dir() {
+    unzip -o "$ZIP" "$1" -d "$2" >/dev/null 2>&1 || return 1
+    [ -s "$2/$1" ] || return 1
+    return 0
+}
+
+ui_print "=============================="
+ui_print " Ubuntu Touch for Galaxy A51"
+ui_print "=============================="
+ui_print " "
+
+model=$(grep -o 'androidboot.em.model=[^ ]*' /proc/cmdline 2>/dev/null | cut -d= -f2)
+if [ -n "$model" ] && [ "$model" != "$EXPECTED_MODEL" ]; then
+    abort "this package is for $EXPECTED_MODEL, the device reports $model"
+fi
+
+BOOT_DEV=$(readlink -f /dev/block/by-name/boot 2>/dev/null)
+[ -n "$BOOT_DEV" ] || BOOT_DEV=/dev/block/sda12
+[ -b "$BOOT_DEV" ] || abort "boot partition not found"
+
+part_sectors=$(cat "/sys/class/block/$(basename "$BOOT_DEV")/size" 2>/dev/null)
+part_bytes=$((part_sectors * 512))
+if [ "$part_bytes" -ne "$BOOT_PARTITION_BYTES" ]; then
+    abort "boot partition is $part_bytes bytes, expected $BOOT_PARTITION_BYTES"
+fi
+
+mountpoint -q /data 2>/dev/null || mount /data >/dev/null 2>&1
+mountpoint -q /data 2>/dev/null || mount -t ext4 "$(readlink -f /dev/block/by-name/userdata)" /data >/dev/null 2>&1
+mountpoint -q /data 2>/dev/null || abort "cannot mount /data"
+
+fstype=$(grep -w /data /proc/mounts | awk '{print $3}' | head -1)
+ui_print "Data partition: $fstype"
+
+avail_kb=$(df -k /data | tail -1 | awk '{print $4}')
+need_kb=7000000
+if [ "$avail_kb" -lt "$need_kb" ]; then
+    abort "need about 7 GB free on /data, have $((avail_kb / 1024)) MB"
+fi
+
+rm -f /data/rootfs.img /data/android-rootfs.img
+
+ui_print "Installing rootfs.img (this takes a few minutes)"
+extract_to_dir rootfs.img /data || abort "failed to extract rootfs.img"
+
+ui_print "Installing android-rootfs.img"
+extract_to_dir android-rootfs.img /data || abort "failed to extract android-rootfs.img"
+
+ui_print "Writing boot"
+rm -f /tmp/boot.img
+extract_to_dir boot.img /tmp || abort "failed to extract boot.img"
+mv /tmp/boot.img /tmp/a51-boot.img
+dd if=/tmp/a51-boot.img of="$BOOT_DEV" bs=1048576 >/dev/null 2>&1 || abort "failed to write boot"
+sync
+
+img_bytes=$(wc -c < /tmp/a51-boot.img)
+want=$(sha256sum /tmp/a51-boot.img | cut -d' ' -f1)
+got=$(dd if="$BOOT_DEV" bs=1048576 count=64 2>/dev/null | head -c "$img_bytes" | sha256sum | cut -d' ' -f1)
+[ "$want" = "$got" ] || abort "boot partition does not match the image"
+rm -f /tmp/a51-boot.img
+
+ui_print " "
+ui_print "Done. Reboot into the system."
+ui_print "First boot takes about a minute."
+ui_print " "
+exit 0

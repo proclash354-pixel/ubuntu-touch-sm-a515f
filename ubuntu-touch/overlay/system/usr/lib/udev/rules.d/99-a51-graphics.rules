@@ -1,0 +1,3 @@
+# See ubuntu-touch/docs/system-tweaks.md in the source repository
+
+KERNEL=="ion", MODE="0666"

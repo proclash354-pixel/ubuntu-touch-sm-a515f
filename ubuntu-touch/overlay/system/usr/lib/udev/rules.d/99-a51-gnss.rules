@@ -1,0 +1,3 @@
+# See ubuntu-touch/docs/system-tweaks.md in the source repository
+
+KERNEL=="gnss_ipc", SUBSYSTEM=="misc", OWNER="system", GROUP="system", MODE="0660"

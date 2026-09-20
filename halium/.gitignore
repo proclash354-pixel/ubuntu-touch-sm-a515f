@@ -1,0 +1,5 @@
+device/samsung-a51/vendor-reference/*
+!device/samsung-a51/vendor-reference/.gitkeep
+build
+*.img
+*.tar.xz

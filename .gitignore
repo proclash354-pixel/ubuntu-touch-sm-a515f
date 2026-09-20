@@ -1,0 +1,12 @@
+/build
+/build.ext4
+/backups/
+/.idea/
+out/
+*.img
+*.img.gz
+*.tar.xz
+*.tar.gz
+*.zip
+deviceinfo.local
+generated/

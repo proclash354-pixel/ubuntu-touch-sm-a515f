@@ -1,0 +1,97 @@
+name: build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      gsi_build:
+        description: 'Halium GSI build number, or "latest" to ignore the pin in gsi.lock'
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  flashable-zip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+
+    env:
+      A51_BUILD_DIR: /mnt/a51-build
+      A51_NO_BUILD_CONTAINER: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /usr/local/share/boost /usr/local/.ghcup \
+                      "$AGENT_TOOLSDIRECTORY"
+          df -h / /mnt
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bison flex libssl-dev libelf-dev \
+            python3 e2fsprogs curl git xz-utils zip cpio rsync
+
+      - name: Prepare the build directory
+        run: |
+          sudo mkdir -p "$A51_BUILD_DIR"
+          sudo chown "$(id -u):$(id -g)" "$A51_BUILD_DIR"
+          mkdir -p "$A51_BUILD_DIR"/{cache,port/workdir/downloads}
+
+      - name: Restore the toolchains
+        uses: actions/cache@v4
+        with:
+          path: |
+            /mnt/a51-build/port/workdir/downloads/linux-x86
+            /mnt/a51-build/port/workdir/downloads/aarch64-linux-android-4.9
+            /mnt/a51-build/port/workdir/downloads/arm-linux-androideabi-4.9
+          key: toolchains-${{ hashFiles('ubuntu-touch/deviceinfo') }}
+          restore-keys: toolchains-
+
+      - name: Restore the Halium GSI
+        uses: actions/cache@v4
+        with:
+          path: /mnt/a51-build/cache/halium_halium_arm64-*.tar.xz
+          key: gsi-${{ hashFiles('ubuntu-touch/gsi.lock') }}
+
+      - name: Build
+        working-directory: ubuntu-touch
+        run: |
+          args=()
+          if [ -n "${{ inputs.gsi_build }}" ]; then
+            args=(--gsi-build "${{ inputs.gsi_build }}")
+          fi
+          ./scripts/ci/build-release.sh ${args[@]+"${args[@]}"}
+
+      - name: Collect the package
+        run: |
+          release="$(cat "$A51_BUILD_DIR/out/.last-release")"
+          mkdir -p package
+          cp "$release"/ubuntu-touch-a51-*.zip "$release/SHA256SUMS" \
+             "$release/INSTALL.md" package/
+          ls -l package
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-touch-a51
+          path: package
+          compression-level: 0
+          retention-days: 14
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Ubuntu Touch for Galaxy A51 ${GITHUB_REF_NAME}" \
+            --notes-file package/INSTALL.md \
+            package/ubuntu-touch-a51-*.zip package/SHA256SUMS

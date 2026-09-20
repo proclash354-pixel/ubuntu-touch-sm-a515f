@@ -1,0 +1,4 @@
+# See ubuntu-touch/docs/system-tweaks.md in the source repository
+
+version = 3
+root = "/userdata/containerd"

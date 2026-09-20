@@ -1,4 +1,4 @@
-# Ubuntu Touch on the Samsung Galaxy A51 (SM-A515F)
+# Ubuntu Touch on the Samsung Galaxy A51 (SM-A515F) with pre-installed Docker
 
 An unofficial port of Ubuntu Touch to the Galaxy A51 (`a51`, Exynos 9611),
 built on Halium 13 against the stock Android 13 vendor partition

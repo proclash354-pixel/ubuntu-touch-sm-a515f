@@ -7,7 +7,7 @@ export LC_ALL=C
 MNT="${1:-}"
 [ -d "$MNT" ] || { echo "usage: install-compat-libs.sh MOUNTED_IMAGE_ROOT" >&2; exit 2; }
 
-BASE="http://ports.ubuntu.com/ubuntu-ports/pool/main"
+BASE="https://snapshot.ubuntu.com/ubuntu/20260920T000000Z/pool/main"
 LIBDIR="$MNT/usr/lib/aarch64-linux-gnu"
 [ -d "$LIBDIR" ] || { echo "$LIBDIR not found" >&2; exit 1; }
 

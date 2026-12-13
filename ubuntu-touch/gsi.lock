@@ -1,5 +1,5 @@
 GSI_JOB=https://ci.ubports.com/job/UBportsCommunityPortsJenkinsCI/job/ubports%252Fporting%252Fcommunity-ports%252Fjenkins-ci%252Fgeneric_arm64/job/halium-13.0
-GSI_BUILD=1050
-GSI_DATE=2026-09-18
-GSI_SHA256=f267c6ddc347bcdb93d9372f7beef325459bc0acdbabe82b990ce3ec53f30581
-GSI_BYTES=131020036
+GSI_BUILD=1138
+GSI_DATE=2026-12-12
+GSI_SHA256=b2a40ccca64bd22eeb0c27c57b289ffbb52f7d1d15b993baee99d42258a2f1a2
+GSI_BYTES=131029376
